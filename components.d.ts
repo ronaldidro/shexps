@@ -41,6 +41,7 @@ declare module 'vue' {
     ExpensePreview: typeof import('./src/components/expenses/ExpensePreview.vue')['default']
     FeaturesWidget: typeof import('./src/components/landing/FeaturesWidget.vue')['default']
     Fieldset: typeof import('primevue/fieldset')['default']
+    FileField: typeof import('./src/components/FileField.vue')['default']
     FileUpload: typeof import('primevue/fileupload')['default']
     FilterPanel: typeof import('./src/components/FilterPanel.vue')['default']
     FloatingConfigurator: typeof import('./src/components/FloatingConfigurator.vue')['default']
