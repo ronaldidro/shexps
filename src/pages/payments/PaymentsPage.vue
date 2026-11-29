@@ -101,7 +101,7 @@ const items = computed(() => {
     {
       label: 'Ver',
       icon: 'pi pi-fw pi-eye',
-      command: () => openDrawer(selected.id),
+      command: () => router.replace({ name: 'payments', params: { id: selected.id } }),
     },
     {
       label: 'Eliminar',

@@ -17,9 +17,19 @@
         @upload="onUpload"
         @error="onError"
         accept="image/*"
+        :fileLimit="1"
         :maxFileSize="5 * 1024 * 1024"
-        chooseLabel="Agregar"
         :uploadButtonProps="{ severity: 'info' }"
+        :cancelButtonProps="{ severity: 'danger' }"
+        :previewWidth="260"
+        cancelLabel="Eliminar"
+        chooseLabel="Agregar"
+        :pt="{
+          file: { class: 'p-0!' },
+          fileSize: { class: 'hidden' },
+          pcFileBadge: { root: { class: 'hidden!' } },
+          fileActions: { class: 'hidden' },
+        }"
       >
         <template #empty>
           <span>No hay imagen seleccionada.</span>
