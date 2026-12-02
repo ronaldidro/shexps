@@ -45,11 +45,7 @@
   <div ref="sentinel"></div>
   <Menu ref="menu" id="overlay_menu" :model="items" :popup="true" />
   <ExpenseDrawer v-model:visible="show.drawer" :expense />
-  <ExpenseFileDialog
-    v-model:visible="show.dialog"
-    @upload="handleUpload"
-    @error="handleUploadError"
-  />
+  <ExpenseFileDialog v-model:visible="show.dialog" @upload="handleUpload" />
 </template>
 
 <script setup lang="ts">
@@ -180,9 +176,6 @@ const handleDeleteFilter = (values: QueryParams) =>
 
 const handleUpload = (response: { description: string; amount: number }) =>
   router.push({ name: 'new-expense', query: response })
-
-const handleUploadError = (response: { statusCode: number; message: string }) =>
-  showToast({ severity: 'error', summary: 'Error', detail: response.message })
 
 watch(
   () => route.params.id,
