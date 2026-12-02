@@ -24,6 +24,11 @@ export const paymentsService = {
     return data
   },
 
+  async getReceipt(id: string) {
+    const { data } = await api.get<Blob>(`/payments/${id}/receipt`, { responseType: 'blob' })
+    return data
+  },
+
   async create(payload: PaymentPayload) {
     const { data } = await api.post<Payment>('/payments', payload)
     return data
@@ -31,6 +36,11 @@ export const paymentsService = {
 
   async remove(id: string) {
     const { data } = await api.delete<Payment>(`/payments/${id}`)
+    return data
+  },
+
+  async removeReceipt(id: string) {
+    const { data } = await api.delete<Payment>(`/payments/${id}/receipt`)
     return data
   },
 }

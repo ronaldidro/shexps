@@ -32,21 +32,29 @@
     <ProgressSpinner style="width: 50px; height: 50px" />
   </p>
   <div ref="sentinel"></div>
-  <Menu ref="menu" id="overlay_menu" :model="items" :popup="true">
-    <template #item="{ item, props }">
-      <div @click.capture.stop="handleMenuClick($event, item)">
-        <a v-bind="props.action" class="p-menu-item-link">
-          <span class="p-menu-item-icon" :class="item.icon" />
-          <span class="p-menu-item-label">{{ item.label }}</span>
+  <TieredMenu ref="menu" id="overlay_menu" :model="items" :popup="true">
+    <template #item="{ item, props, hasSubmenu }">
+      <div class="p-tieredmenu-item-content" @click="handleMenuClick($event, item)">
+        <a v-bind="props.action" class="p-tieredmenu-item-link">
+          <span class="p-tieredmenu-item-icon" :class="item.icon"></span>
+          <span class="p-tieredmenu-item-label">{{ item.label }}</span>
+          <i v-if="hasSubmenu" class="p-icon p-tieredmenu-submenu-icon pi pi-angle-right"></i>
         </a>
       </div>
     </template>
-  </Menu>
-  <PaymentDrawer v-model:visible="showDrawer" :payment />
+  </TieredMenu>
+  <PaymentDrawer v-model:visible="show.drawer" :payment />
+  <ReceiptDrawer v-model:visible="show.receipt" :url="receipt.url" />
+  <ReceiptDialog
+    v-if="payment"
+    :id="payment.id"
+    v-model:visible="show.dialog"
+    @upload="handleUpload"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { useRoute } from 'vue-router'
 import { useConfirm } from 'primevue'
@@ -56,6 +64,8 @@ import type { Payment } from '@/types/payment'
 import AppBreadcrumb from '@/layout/AppBreadcrumb.vue'
 import PaymentDrawer from '@/components/payments/PaymentDrawer.vue'
 import PaymentItem from '@/components/payments/PaymentItem.vue'
+import ReceiptDialog from '@/components/payments/ReceiptDialog.vue'
+import ReceiptDrawer from '@/components/payments/ReceiptDrawer.vue'
 import SearchField from '@/components/SearchField.vue'
 import { usePaymentQuery } from '@/composables/query/usePaymentQuery'
 import { useNotification } from '@/composables/useNotification'
@@ -70,17 +80,19 @@ const confirm = useConfirm()
 const { user } = useAuthStore()
 const { showToast } = useNotification()
 const { handleReport, reporting } = useReport(paymentsService.getReport)
-const { findAll, findOne, remove } = usePaymentQuery()
+const { findAll, findOne, remove, removeReceipt, updateQueryList } = usePaymentQuery()
 
 const sentinel = ref(null)
 const payment = ref<Payment | null>(null)
-const showDrawer = ref(false)
+const show = reactive({ drawer: false, dialog: false, receipt: false })
 const menu = ref()
 const filters = ref<Partial<QueryParams>>({})
+const receipt = reactive({ url: '', isLoading: false })
 
 const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = findAll(filters)
 const { mutate: findPayment } = findOne()
 const { mutate: removePayment } = remove()
+const { mutate: deleteReceipt } = removeReceipt()
 
 useIntersectionObserver(sentinel, ([entry]) => {
   if (entry?.isIntersecting && hasNextPage.value && !isFetchingNextPage.value) fetchNextPage()
@@ -91,17 +103,51 @@ const items = computed(() => {
 
   if (!selected) return []
 
+  const isOwner = selected.user.id === user.id
+
   return [
+    {
+      label: 'Ver',
+      icon: 'pi pi-fw pi-eye',
+      command: () => router.replace({ name: 'payments', params: { id: selected.id } }),
+    },
+    {
+      label: 'Recibo',
+      icon: isOwner
+        ? 'pi pi-fw pi-file'
+        : receipt.isLoading
+          ? 'pi pi-fw pi-spinner pi-spin'
+          : 'pi pi-fw pi-file',
+      command: isOwner ? undefined : () => openReceiptDrawer(selected.id),
+      disabled: !isOwner && !selected.fileId,
+      items: isOwner
+        ? [
+            {
+              label: 'Ver',
+              icon: receipt.isLoading ? 'pi pi-fw pi-spinner pi-spin' : 'pi pi-fw pi-eye',
+              command: () => openReceiptDrawer(selected.id),
+              disabled: !selected.fileId,
+            },
+            {
+              label: 'Agregar',
+              icon: 'pi pi-fw pi-plus',
+              command: () => (show.dialog = true),
+              disabled: selected.fileId !== null,
+            },
+            {
+              label: 'Eliminar',
+              icon: 'pi pi-fw pi-times',
+              command: () => openDeleteReceiptDialog(selected.id),
+              disabled: !selected.fileId,
+            },
+          ]
+        : undefined,
+    },
     {
       label: 'Reporte',
       icon: reporting.value ? 'pi pi-fw pi-spinner pi-spin' : 'pi pi-fw pi-file-pdf',
       disabled: reporting.value,
       command: () => handleReport(selected.id),
-    },
-    {
-      label: 'Ver',
-      icon: 'pi pi-fw pi-eye',
-      command: () => router.replace({ name: 'payments', params: { id: selected.id } }),
     },
     {
       label: 'Eliminar',
@@ -118,8 +164,12 @@ const toggleMenu = (event: Event, selected: Payment) => {
 }
 
 const handleMenuClick = async (event: Event, item: MenuItem) => {
-  if (item.disabled) return
+  if (item.disabled || item.items?.length) return
+
+  event.stopPropagation()
+
   if (item.command) await item.command({ originalEvent: event, item })
+
   menu.value?.hide()
 }
 
@@ -127,13 +177,26 @@ const openDrawer = (id: string) =>
   findPayment(id, {
     onSuccess: (data) => {
       payment.value = data
-      showDrawer.value = true
+      show.drawer = true
     },
     onError: (err) => {
       router.replace({ name: 'payments' })
       showToast({ severity: 'error', summary: 'Error', detail: getErrorMessage(err) })
     },
   })
+
+const openReceiptDrawer = async (id: string) => {
+  try {
+    receipt.isLoading = true
+    const blob = await paymentsService.getReceipt(id)
+    receipt.url = URL.createObjectURL(blob)
+    show.receipt = true
+  } catch (err) {
+    showToast({ severity: 'error', summary: 'Error', detail: getErrorMessage(err) })
+  } finally {
+    receipt.isLoading = false
+  }
+}
 
 const handleSearch = (value?: string) => (filters.value = { search: value })
 
@@ -152,12 +215,33 @@ const openDeleteDialog = (id: string) => {
   })
 }
 
+const openDeleteReceiptDialog = (id: string) => {
+  confirm.require({
+    header: 'Eliminar recibo',
+    message: '¿Está seguro de que desea continuar?',
+    icon: 'pi pi-exclamation-triangle',
+    rejectProps: { label: 'No', severity: 'secondary', icon: 'pi pi-times', text: true },
+    acceptProps: { label: 'Sí', severity: 'danger', icon: 'pi pi-check', outlined: true },
+    accept: () => handleDeleteReceipt(id),
+  })
+}
+
 const handleDelete = (id: string) =>
   removePayment(id, {
     onSuccess: () => {
       showToast({ severity: 'success', summary: 'Pago eliminado correctamente' })
       handleClear()
     },
+  })
+
+const handleUpload = () => {
+  updateQueryList()
+  showToast({ severity: 'success', summary: 'Recibo registrado correctamente' })
+}
+
+const handleDeleteReceipt = async (id: string) =>
+  deleteReceipt(id, {
+    onSuccess: () => showToast({ severity: 'success', summary: 'Recibo eliminado correctamente' }),
   })
 
 watch(
@@ -170,8 +254,8 @@ watch(
   { immediate: true },
 )
 
-watch(showDrawer, (isVisible) => {
-  if (!isVisible && route.params.id) {
+watch(show, (isVisible) => {
+  if (!isVisible.drawer && route.params.id) {
     payment.value = null
     router.replace({ name: 'payments' })
   }

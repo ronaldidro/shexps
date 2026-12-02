@@ -10,6 +10,7 @@ export interface Payment {
   debt: string
   amount: string
   remaining: string
+  fileId: string | null
   createdAt: string
   closedAt: string
   method: PayMethod

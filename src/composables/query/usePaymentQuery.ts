@@ -36,5 +36,10 @@ export const usePaymentQuery = () => {
 
   const remove = () => mutation<Payment, string>((id) => paymentsService.remove(id), queryKey)
 
-  return { findAll, findOne, create, remove }
+  const removeReceipt = () =>
+    mutation<Payment, string>((id) => paymentsService.removeReceipt(id), queryKey)
+
+  const updateQueryList = () => queryClient.invalidateQueries({ queryKey })
+
+  return { findAll, findOne, create, remove, removeReceipt, updateQueryList }
 }
