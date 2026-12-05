@@ -19,7 +19,13 @@
               icon="pi pi-arrow-left"
               @click="activateCallback('1')"
             />
-            <Button label="Guardar" icon="pi pi-check" :loading="isPending" @click="save" />
+            <Button
+              label="Guardar"
+              icon="pi pi-check"
+              :loading="isPending"
+              :disabled="isSuccess"
+              @click="save"
+            />
           </div>
         </StepPanel>
       </StepPanels>
@@ -44,7 +50,7 @@ const { user } = useAuthStore()
 const { create } = useExpenseQuery()
 const route = useRoute()
 
-const { mutate: createExpense, isPending } = create()
+const { mutate: createExpense, isPending, isSuccess } = create()
 
 const activeStep = ref('1')
 const expense = ref<{ payload: ExpensePayload; preview: ExpensePreviewType }>()

@@ -19,7 +19,13 @@
               icon="pi pi-arrow-left"
               @click="activateCallback('1')"
             />
-            <Button label="Guardar" icon="pi pi-check" :loading="isPending" @click="save" />
+            <Button
+              label="Guardar"
+              icon="pi pi-check"
+              :loading="isPending"
+              :disabled="isSuccess"
+              @click="save"
+            />
           </div>
         </StepPanel>
       </StepPanels>
@@ -42,7 +48,7 @@ const { showToast } = useNotification()
 const { user } = useAuthStore()
 const { create } = usePaymentQuery()
 
-const { mutate: createPayment, isPending } = create()
+const { mutate: createPayment, isPending, isSuccess } = create()
 
 const activeStep = ref('1')
 const payment = ref<{ payload: PaymentPayload; preview: PaymentPreviewType }>()
