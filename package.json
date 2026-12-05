@@ -16,6 +16,7 @@
     "deploy": "npx tsx --env-file=.env deploy.ts"
   },
   "dependencies": {
+    "@nestjs/observe-browser": "^0.1.2",
     "@primeuix/themes": "^2.0.3",
     "@primevue/forms": "^4.5.5",
     "@tanstack/vue-query": "^5.104.5",

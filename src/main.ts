@@ -2,12 +2,14 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { observePlugin } from '@nestjs/observe-browser/vue'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
 import ConfirmationService from 'primevue/confirmationservice'
 import DialogService from 'primevue/dialogservice'
 import { es } from 'primelocale/js/es.js'
 import Aura from '@primeuix/themes/aura'
+import { API_URL, IS_PROD_ENV, OBSERVE_PUBLIC_KEY } from '@/utils'
 import router from '@/router'
 import App from '@/App.vue'
 
@@ -23,13 +25,18 @@ pinia.use(piniaPluginPersistedstate)
 
 app.use(pinia)
 app.use(router)
+
+app.use(observePlugin, {
+  publicKey: OBSERVE_PUBLIC_KEY,
+  enabled: IS_PROD_ENV,
+  tracePropagationTargets: [new URL(API_URL).origin],
+})
+
 app.use(PrimeVue, {
   locale: es,
   theme: {
     preset: Aura,
-    options: {
-      darkModeSelector: '.app-dark',
-    },
+    options: { darkModeSelector: '.app-dark' },
   },
 })
 
