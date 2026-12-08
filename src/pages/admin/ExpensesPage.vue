@@ -26,13 +26,18 @@
       dataKey="id"
       lazy
       paginator
+      editMode="cell"
       v-model:selection="selectedExpenses"
+      expandedRowIcon="pi pi-minus"
+      collapsedRowIcon="pi pi-plus"
+      :expandedRows="{}"
       :loading="fetching"
       :value="expenses?.data"
       :rows="filters.limit"
       :totalRecords="expenses?.meta.total ?? 0"
       :rowsPerPageOptions="[5, 10, 25]"
       @page="onPage"
+      @cellEditComplete="handleEdit"
       exportFilename="expenses"
       paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
       currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} gastos"
@@ -46,7 +51,11 @@
         </div>
       </template>
       <Column selectionMode="multiple" style="width: 3rem" :exportable="false" />
-      <Column field="description" header="Descripción" />
+      <Column field="description" header="Descripción">
+        <template #editor="{ data, field }">
+          <InputText v-model="data[field]" autofocus fluid />
+        </template>
+      </Column>
       <Column field="amount" header="Monto">
         <template #body="{ data: expense }">
           {{ formatCurrency(expense.amount) }}
@@ -56,6 +65,7 @@
       <Column field="user.fullName" header="Usuario" sortable />
       <Column field="expensedAt" header="Fecha gasto" sortable />
       <Column field="createdAt" header="Fecha creación" sortable />
+      <Column expander style="width: 5rem" />
       <Column header="Acciones" :exportable="false">
         <template #body="{ data: expense }">
           <div class="flex gap-2">
@@ -69,13 +79,26 @@
           </div>
         </template>
       </Column>
+      <template #expansion="{ data: expense }">
+        <div class="p-4">
+          <h5>Detalle</h5>
+          <DataTable :value="expense.details">
+            <Column field="user.fullName" header="Miembro" />
+            <Column field="amount" header="Monto">
+              <template #body="{ data: detail }">
+                {{ formatCurrency(detail.amount) }}
+              </template>
+            </Column>
+          </DataTable>
+        </div>
+      </template>
     </DataTable>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useConfirm, type DataTablePageEvent } from 'primevue'
+import { useConfirm, type DataTableCellEditCompleteEvent, type DataTablePageEvent } from 'primevue'
 import type { Expense } from '@/types/expense'
 import type { QueryParams } from '@/types/pagination'
 import AppBreadcrumb from '@/layout/AppBreadcrumb.vue'
@@ -92,7 +115,7 @@ const dt = ref()
 const filters = ref<QueryParams>({ page: 1, limit: 10 })
 const selectedExpenses = ref<Expense[]>([])
 
-const { data: expenses, isLoading: fetching } = findAll(filters)
+const { data: expenses, isFetching: fetching } = findAll(filters)
 const { mutate: removeExpense } = remove()
 
 const handleSearch = (value?: string) =>
@@ -100,6 +123,20 @@ const handleSearch = (value?: string) =>
 
 const onPage = (event: DataTablePageEvent) =>
   (filters.value = { ...filters.value, page: event.page + 1, limit: event.rows })
+
+const handleEdit = (event: DataTableCellEditCompleteEvent) => {
+  const { data, value, newValue, field } = event
+  const trimmed = String(newValue ?? '').trim()
+
+  if (!trimmed || trimmed === value) {
+    data[field] = value
+    return
+  }
+
+  data[field] = trimmed
+
+  console.log('trimmed', trimmed)
+}
 
 const openDeleteDialog = (id: string) => {
   confirm.require({
