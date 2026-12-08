@@ -40,12 +40,9 @@
       <template #header>
         <div class="flex flex-wrap gap-2 items-center justify-between mb-4">
           <h4 class="m-0!">Gestionar Gastos</h4>
-          <IconField>
-            <InputIcon>
-              <i class="pi pi-search" />
-            </InputIcon>
-            <InputText placeholder="Buscar" />
-          </IconField>
+          <div>
+            <SearchField @search="handleSearch" />
+          </div>
         </div>
       </template>
       <Column selectionMode="multiple" style="width: 3rem" :exportable="false" />
@@ -80,9 +77,11 @@
 import { ref } from 'vue'
 import { useConfirm, type DataTablePageEvent } from 'primevue'
 import type { Expense } from '@/types/expense'
+import type { QueryParams } from '@/types/pagination'
 import AppBreadcrumb from '@/layout/AppBreadcrumb.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useExpenseQuery } from '@/composables/query/useExpenseQuery'
+import SearchField from '@/components/SearchField.vue'
 import { formatCurrency } from '@/utils'
 
 const confirm = useConfirm()
@@ -90,14 +89,17 @@ const { showToast } = useNotification()
 const { findAll, remove } = useExpenseQuery()
 
 const dt = ref()
-const filters = ref({ page: 1, limit: 10 })
+const filters = ref<QueryParams>({ page: 1, limit: 10 })
 const selectedExpenses = ref<Expense[]>([])
 
 const { data: expenses, isLoading: fetching } = findAll(filters)
 const { mutate: removeExpense } = remove()
 
+const handleSearch = (value?: string) =>
+  (filters.value = { ...filters.value, page: 1, search: value?.trim() || undefined })
+
 const onPage = (event: DataTablePageEvent) =>
-  (filters.value = { page: event.page + 1, limit: event.rows })
+  (filters.value = { ...filters.value, page: event.page + 1, limit: event.rows })
 
 const openDeleteDialog = (id: string) => {
   confirm.require({
