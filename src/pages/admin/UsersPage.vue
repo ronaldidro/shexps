@@ -25,13 +25,14 @@
     <DataTable
       ref="dt"
       dataKey="id"
+      paginator
       v-model:selection="selectedUsers"
       :loading="fetching"
       :value="users"
-      :paginator="true"
       :rows="10"
       :filters="filters"
       :rowsPerPageOptions="[5, 10, 25]"
+      exportFilename="users"
       paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
       currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} usuarios"
     >
@@ -74,12 +75,14 @@
               variant="outlined"
               severity="secondary"
               @click="openRestoreDialog(user.id)"
+              :disabled="!user.deletedAt"
             />
             <Button
               icon="pi pi-trash"
               variant="outlined"
               severity="danger"
               @click="openDeleteDialog(user.id)"
+              :disabled="user.deletedAt"
             />
           </div>
         </template>

@@ -11,4 +11,9 @@ export const adminRoutes: RouteRecordRaw[] = [
     name: 'users-admin',
     component: () => import('@/pages/admin/UsersPage.vue'),
   },
+  {
+    path: 'expenses',
+    name: 'expenses-admin',
+    component: () => import('@/pages/admin/ExpensesPage.vue'),
+  },
 ]

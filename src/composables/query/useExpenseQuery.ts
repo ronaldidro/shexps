@@ -16,7 +16,15 @@ export const useExpenseQuery = () => {
   const queryClient = useQueryClient()
   const queryKey = ['expenses']
 
-  const findAll = (params?: Ref<Partial<QueryParams>>) =>
+  const findAll = (params: Ref<QueryParams>) =>
+    useQuery({
+      queryKey: [...queryKey, params],
+      queryFn: () => expensesService.getAll(params.value),
+      staleTime: 1000 * 30,
+      placeholderData: keepPreviousData,
+    })
+
+  const findInfinite = (params?: Ref<Partial<QueryParams>>) =>
     useInfiniteQuery({
       queryKey: [...queryKey, params],
       queryFn: ({ pageParam = 1 }) =>
@@ -63,5 +71,5 @@ export const useExpenseQuery = () => {
       queryKey,
     )
 
-  return { findAll, findOne, findSummary, create, remove, removeAll }
+  return { findAll, findInfinite, findOne, findSummary, create, remove, removeAll }
 }
