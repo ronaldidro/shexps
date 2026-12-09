@@ -19,7 +19,7 @@ export const expensesService = {
     return response.data
   },
 
-  async getDebts(params: Partial<QueryParams>) {
+  async getDebts(params: Partial<QueryParams> & { closedAt: string }) {
     const { data } = await api.get<number>('/expenses/debts', { params })
     return data
   },

@@ -63,7 +63,7 @@ const sentinel = ref(null)
 const option = ref<'read' | 'unread' | 'all'>('all')
 const selected = ref<Notification | null>(null)
 
-const filters = computed<Partial<QueryParams>>(() =>
+const filters = computed<Partial<QueryParams> & { status?: string }>(() =>
   option.value === 'all' ? { status: undefined } : { status: option.value },
 )
 

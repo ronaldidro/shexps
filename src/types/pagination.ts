@@ -26,7 +26,6 @@ export interface QueryParams extends Pagination, Sort {
   user?: string
   startDate?: string
   endDate?: string
-  [key: string]: unknown
 }
 
 export interface ScrollPaginationOptions<T> {
