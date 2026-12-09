@@ -14,6 +14,11 @@ export const HTTP_STATUS_CODE = {
   NOT_FOUND: 404,
 }
 
+export const SORT_ORDER_OPTIONS = {
+  '-1': 'DESC',
+  '1': 'ASC',
+}
+
 export const payMethods = Object.entries(PAY_DESCRIPTION).map(([value, label]) => ({
   label,
   value,

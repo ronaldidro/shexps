@@ -10,14 +10,22 @@ export interface PaginatedData<T> {
   }
 }
 
-export interface QueryParams {
+interface Pagination {
+  page: number
+  limit: number
+}
+
+interface Sort {
+  sortField?: string
+  sortOrder?: string
+}
+
+export interface QueryParams extends Pagination, Sort {
   search?: string
   group?: string
   user?: string
   startDate?: string
   endDate?: string
-  page: number
-  limit: number
   [key: string]: unknown
 }
 

@@ -37,6 +37,7 @@
       :totalRecords="expenses?.meta.total ?? 0"
       :rowsPerPageOptions="[5, 10, 25]"
       @page="onPage"
+      @sort="onSort"
       @cellEditComplete="handleEdit"
       exportFilename="expenses"
       paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
@@ -51,18 +52,18 @@
         </div>
       </template>
       <Column selectionMode="multiple" style="width: 3rem" :exportable="false" />
-      <Column field="description" header="Descripción">
+      <Column field="description" header="Descripción" sortable>
         <template #editor="{ data, field }">
           <InputText v-model="data[field]" autofocus fluid />
         </template>
       </Column>
-      <Column field="amount" header="Monto">
+      <Column field="amount" header="Monto" sortable>
         <template #body="{ data: expense }">
           {{ formatCurrency(expense.amount) }}
         </template>
       </Column>
-      <Column field="group.name" header="Grupo" sortable />
-      <Column field="user.fullName" header="Usuario" sortable />
+      <Column field="user.firstName" header="Usuario" />
+      <Column field="group.name" header="Grupo" />
       <Column field="expensedAt" header="Fecha gasto" sortable />
       <Column field="createdAt" header="Fecha creación" sortable />
       <Column expander style="width: 5rem" />
@@ -98,14 +99,19 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useConfirm, type DataTableCellEditCompleteEvent, type DataTablePageEvent } from 'primevue'
+import {
+  useConfirm,
+  type DataTableCellEditCompleteEvent,
+  type DataTablePageEvent,
+  type DataTableSortEvent,
+} from 'primevue'
 import type { Expense } from '@/types/expense'
 import type { QueryParams } from '@/types/pagination'
 import AppBreadcrumb from '@/layout/AppBreadcrumb.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useExpenseQuery } from '@/composables/query/useExpenseQuery'
 import SearchField from '@/components/SearchField.vue'
-import { formatCurrency } from '@/utils'
+import { formatCurrency, SORT_ORDER_OPTIONS } from '@/utils'
 
 const confirm = useConfirm()
 const { showToast } = useNotification()
@@ -121,8 +127,19 @@ const { mutate: removeExpense } = remove()
 const handleSearch = (value?: string) =>
   (filters.value = { ...filters.value, page: 1, search: value?.trim() || undefined })
 
-const onPage = (event: DataTablePageEvent) =>
-  (filters.value = { ...filters.value, page: event.page + 1, limit: event.rows })
+const onPage = ({ page, rows }: DataTablePageEvent) =>
+  (filters.value = { ...filters.value, page: page + 1, limit: rows })
+
+const onSort = ({ sortOrder, sortField }: DataTableSortEvent) => {
+  if (!sortOrder || typeof sortField !== 'string') return
+
+  filters.value = {
+    ...filters.value,
+    page: 1,
+    sortField,
+    sortOrder: SORT_ORDER_OPTIONS[sortOrder],
+  }
+}
 
 const handleEdit = (event: DataTableCellEditCompleteEvent) => {
   const { data, value, newValue, field } = event
