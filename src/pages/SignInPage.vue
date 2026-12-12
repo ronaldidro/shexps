@@ -94,8 +94,18 @@
                 {{ $form.password.error?.message }}
               </Message>
             </div>
-            <Button type="submit" label="Iniciar sesión" :loading />
+            <Button type="submit" label="Iniciar sesión" :loading="loading.auth" />
           </Form>
+          <Divider align="center">o</Divider>
+          <Button
+            label="Continuar con Google"
+            icon="pi pi-google"
+            severity="secondary"
+            outlined
+            fluid
+            :loading="loading.google"
+            @click="onGoogle"
+          />
         </div>
       </div>
     </div>
@@ -103,33 +113,51 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { authResolver } from '@/resolvers/auth.resolver'
-import { useAuthStore } from '@/stores/auth.store'
+import { reactive } from 'vue'
+import { googleAuthCodeLogin } from 'vue3-google-login'
 import type { FormSubmitEvent } from '@primevue/forms'
 import type { SignInPayload } from '@/types/auth'
+import { authResolver } from '@/resolvers/auth.resolver'
+import { useAuthStore } from '@/stores/auth.store'
 import FloatingConfigurator from '@/components/FloatingConfigurator.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useConfig } from '@/composables/useConfig'
 import { getErrorMessage } from '@/services/axios'
+import { authService } from '@/services/auth.service'
 
-const { signIn } = useAuthStore()
+const { setAccessToken } = useAuthStore()
 const { showToast } = useNotification()
 const { appName } = useConfig()
 
-const loading = ref(false)
+const loading = reactive({ auth: false, google: false })
 
 const onSubmit = async (form: FormSubmitEvent) => {
   if (!form.valid) return
 
-  loading.value = true
+  loading.auth = true
 
   try {
-    await signIn(form.values as SignInPayload)
+    const response = await authService.signIn(form.values as SignInPayload)
+    setAccessToken(response.accessToken)
   } catch (err) {
     showToast({ severity: 'error', summary: 'Error', detail: getErrorMessage(err) })
   } finally {
-    loading.value = false
+    loading.auth = false
+  }
+}
+
+const onGoogle = async () => {
+  loading.google = true
+  try {
+    const data = await googleAuthCodeLogin()
+    const response = await authService.google(data.code)
+    setAccessToken(response.accessToken)
+  } catch (err) {
+    console.log('err', err)
+
+    showToast({ severity: 'error', summary: 'Error', detail: getErrorMessage(err) })
+  } finally {
+    loading.google = false
   }
 }
 </script>

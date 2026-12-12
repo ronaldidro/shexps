@@ -8,6 +8,11 @@ export const authService = {
     return data
   },
 
+  async google(code: string) {
+    const { data } = await api.post<SignInResponse>('/auth/google', { code })
+    return data
+  },
+
   async me() {
     try {
       const response = await api.get<User>('/auth/me')

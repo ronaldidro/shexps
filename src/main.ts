@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import vue3GoogleLogin from 'vue3-google-login'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { observePlugin } from '@nestjs/observe-browser/vue'
@@ -9,7 +10,7 @@ import ConfirmationService from 'primevue/confirmationservice'
 import DialogService from 'primevue/dialogservice'
 import { es } from 'primelocale/js/es.js'
 import Aura from '@primeuix/themes/aura'
-import { API_URL, IS_PROD_ENV, OBSERVE_PUBLIC_KEY } from '@/utils'
+import { API_URL, GOOGLE_CLIENT_ID, IS_PROD_ENV, OBSERVE_PUBLIC_KEY } from '@/utils'
 import router from '@/router'
 import App from '@/App.vue'
 
@@ -31,6 +32,8 @@ app.use(observePlugin, {
   enabled: IS_PROD_ENV,
   tracePropagationTargets: [new URL(API_URL).origin],
 })
+
+app.use(vue3GoogleLogin, { clientId: GOOGLE_CLIENT_ID })
 
 app.use(PrimeVue, {
   locale: es,

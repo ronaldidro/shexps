@@ -4,7 +4,7 @@ import { z } from 'zod'
 export const passwordResolver = zodResolver(
   z
     .object({
-      current: z.string({ message: 'Contraseña actual es requerida' }),
+      current: z.string().nullish(),
       renewed: z
         .string({ message: 'Nueva contraseña es requerida' })
         .min(8, 'Contraseña debe tener mínimo 8 caracteres')

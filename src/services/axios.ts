@@ -30,7 +30,9 @@ api.interceptors.response.use(
 export const getErrorMessage = (error: unknown) =>
   isAxiosError(error)
     ? error.response?.data?.message || error.message
-    : 'Ocurrió un error inesperado'
+    : error instanceof Error
+      ? error.message
+      : 'Ocurrió un error inesperado'
 
 export const getError = (error: unknown) => (isAxiosError(error) ? error : null)
 

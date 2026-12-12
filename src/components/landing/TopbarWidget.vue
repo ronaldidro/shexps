@@ -89,10 +89,7 @@
     </ul>
     <div class="flex border-t lg:border-t-0 border-surface py-4 lg:py-0 mt-4 lg:mt-0 gap-2">
       <Button v-if="user.token" label="Dashboard" text as="router-link" :to="homePath" rounded />
-      <div v-else>
-        <Button label="Sign In" text as="router-link" to="/sign-in" rounded />
-        <Button label="Sign Up" rounded />
-      </div>
+      <Button v-else label="Sign In" text as="router-link" to="/sign-in" rounded />
       <div class="flex items-center gap-5 ml-auto md:ml-5">
         <button class="cursor-pointer" @click="toggleDarkMode">
           <i :class="['text-xl! pi', { 'pi-moon': isDarkTheme, 'pi-sun': !isDarkTheme }]" />
