@@ -84,7 +84,7 @@
         <div class="p-4">
           <h5>Detalle</h5>
           <DataTable :value="expense.details">
-            <Column field="user.fullName" header="Miembro" />
+            <Column field="user.firstName" header="Miembro" />
             <Column field="amount" header="Monto">
               <template #body="{ data: detail }">
                 {{ formatCurrency(detail.amount) }}
@@ -155,7 +155,7 @@ const handleEdit = (event: DataTableCellEditCompleteEvent) => {
   console.log('trimmed', trimmed)
 }
 
-const openDeleteDialog = (id: string) => {
+const openDeleteDialog = (id: string) =>
   confirm.require({
     header: 'Eliminar gasto',
     message: '¿Está seguro de que desea continuar?',
@@ -164,14 +164,13 @@ const openDeleteDialog = (id: string) => {
     acceptProps: { label: 'Sí', severity: 'danger', icon: 'pi pi-check', outlined: true },
     accept: () => handleDelete(id),
   })
-}
 
 const handleDelete = async (id: string) =>
   removeExpense(id, {
     onSuccess: () => showToast({ severity: 'success', summary: 'Gasto eliminado correctamente' }),
   })
 
-const openDeleteManyDialog = () => {
+const openDeleteManyDialog = () =>
   confirm.require({
     header: 'Eliminar gastos seleccionados',
     message: '¿Está seguro de que desea continuar?',
@@ -180,5 +179,4 @@ const openDeleteManyDialog = () => {
     acceptProps: { label: 'Sí', severity: 'danger', icon: 'pi pi-check', outlined: true },
     accept: () => selectedExpenses.value.map((expense) => console.log('id', expense.id)),
   })
-}
 </script>

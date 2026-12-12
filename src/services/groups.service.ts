@@ -35,4 +35,9 @@ export const groupsService = {
     const { data } = await api.delete<Group>(`/groups/${id}`)
     return data
   },
+
+  async restore(id: string) {
+    const { data } = await api.patch<Group>(`/groups/${id}/restore`)
+    return data
+  },
 }

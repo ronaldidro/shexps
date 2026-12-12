@@ -121,7 +121,7 @@ const confirm = useConfirm()
 const { showToast } = useNotification()
 const { findAll, create, update, remove, restore } = useUserQuery()
 
-const { data: users, isLoading: fetching } = findAll()
+const { data: users, isFetching: fetching } = findAll()
 const { mutate: createUser, isPending: creating } = create()
 const { mutate: updateUser, isPending: updating } = update()
 const { mutate: removeUser } = remove()
@@ -168,7 +168,7 @@ const onSubmit = async (values: UserPayload) => {
   }
 }
 
-const openDeleteDialog = (id: string) => {
+const openDeleteDialog = (id: string) =>
   confirm.require({
     header: 'Eliminar usuario',
     message: '¿Está seguro de que desea continuar?',
@@ -177,14 +177,13 @@ const openDeleteDialog = (id: string) => {
     acceptProps: { label: 'Sí', severity: 'danger', icon: 'pi pi-check', outlined: true },
     accept: () => handleDelete(id),
   })
-}
 
 const handleDelete = async (id: string) =>
   removeUser(id, {
     onSuccess: () => showToast({ severity: 'success', summary: 'Usuario eliminado correctamente' }),
   })
 
-const openRestoreDialog = (id: string) => {
+const openRestoreDialog = (id: string) =>
   confirm.require({
     header: 'Restaurar usuario',
     message: '¿Está seguro de que desea continuar?',
@@ -193,7 +192,6 @@ const openRestoreDialog = (id: string) => {
     acceptProps: { label: 'Sí', severity: 'danger', icon: 'pi pi-check', outlined: true },
     accept: () => handleRestore(id),
   })
-}
 
 const handleRestore = async (id: string) =>
   restoreUser(id, {
@@ -201,7 +199,7 @@ const handleRestore = async (id: string) =>
       showToast({ severity: 'success', summary: 'Usuario restaurado correctamente' }),
   })
 
-const openDeleteManyDialog = () => {
+const openDeleteManyDialog = () =>
   confirm.require({
     header: 'Eliminar usuarios seleccionados',
     message: '¿Está seguro de que desea continuar?',
@@ -210,5 +208,4 @@ const openDeleteManyDialog = () => {
     acceptProps: { label: 'Sí', severity: 'danger', icon: 'pi pi-check', outlined: true },
     accept: () => selectedUsers.value.map((user) => console.log('id', user.id)),
   })
-}
 </script>

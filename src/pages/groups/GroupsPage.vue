@@ -42,13 +42,15 @@ import SearchField from '@/components/SearchField.vue'
 import AppBreadcrumb from '@/layout/AppBreadcrumb.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useGroupQuery } from '@/composables/query/useGroupQuery'
+import { useMembershipQuery } from '@/composables/query/useMembershipQuery'
 import { useAuthStore } from '@/stores/auth.store'
 import router from '@/router'
 
 const confirm = useConfirm()
 const { user } = useAuthStore()
 const { showToast } = useNotification()
-const { findAll, create, updateMembership, remove } = useGroupQuery()
+const { findAll, create, remove } = useGroupQuery()
+const { update } = useMembershipQuery()
 
 const group = ref<Group | null>(null)
 const menu = ref()
@@ -57,7 +59,7 @@ const filters = ref<Partial<QueryParams>>({})
 const { data: groups, isLoading: fetching } = findAll(filters)
 const { mutate: createGroup, isPending: creating } = create()
 const { mutate: removeGroup } = remove()
-const { mutate: editMembership } = updateMembership()
+const { mutate: updateMembership } = update()
 
 const showDialog = reactive({ group: false, membership: false })
 const membershipSelected = reactive<MembershipPayload>({ id: '', budget: null })
@@ -122,7 +124,7 @@ const handleUpdateMembership = (values: MembershipPayload) => {
 
   if (!membershipId) return
 
-  editMembership(
+  updateMembership(
     { id: membershipId, payload: values },
     {
       onSuccess: () =>

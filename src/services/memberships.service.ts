@@ -6,4 +6,14 @@ export const membershipsService = {
     const { data } = await api.patch<Membership>(`/memberships/${id}`, payload)
     return data
   },
+
+  async remove(id: string) {
+    const { data } = await api.delete<Membership>(`/memberships/${id}`)
+    return data
+  },
+
+  async restore(id: string) {
+    const { data } = await api.patch<Membership>(`/memberships/${id}/restore`)
+    return data
+  },
 }
