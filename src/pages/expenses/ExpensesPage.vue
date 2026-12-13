@@ -29,8 +29,11 @@
     <div
       v-for="(expense, index) in data?.items"
       :key="expense.id"
-      class="mx-6 py-6"
-      :class="{ 'border-t border-surface': index !== 0 }"
+      class="mx-6 py-6 transition-opacity duration-200"
+      :class="{
+        'border-t border-surface': index !== 0,
+        'opacity-40 pointer-events-none': (isFetching || isRemoving) && removedId === expense.id,
+      }"
     >
       <ExpenseItem :expense="expense" @toggle="toggleMenu" />
     </div>
@@ -82,10 +85,11 @@ const show = reactive({ drawer: false, dialog: false })
 const menu = ref()
 const filters = ref<Partial<QueryParams>>({})
 
-const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = findInfinite(filters)
 const { mutate: findExpense } = findOne()
-const { mutate: removeExpense } = remove()
+const { mutate: removeExpense, isPending: isRemoving, variables: removedId } = remove()
 const { mutate: removeExpenses } = removeAll()
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isFetching } =
+  findInfinite(filters)
 
 useIntersectionObserver(sentinel, ([entry]) => {
   if (entry?.isIntersecting && hasNextPage.value && !isFetchingNextPage.value) fetchNextPage()
@@ -157,10 +161,7 @@ const openDeleteFilterDialog = (values: QueryParams) =>
 
 const handleDelete = (id: string) =>
   removeExpense(id, {
-    onSuccess: () => {
-      showToast({ severity: 'success', summary: 'Gasto eliminado correctamente' })
-      handleClear()
-    },
+    onSuccess: () => showToast({ severity: 'success', summary: 'Gasto eliminado correctamente' }),
   })
 
 const handleDeleteFilter = (values: QueryParams) =>

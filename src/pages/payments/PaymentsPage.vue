@@ -18,8 +18,11 @@
     <div
       v-for="(payment, index) in data?.items"
       :key="payment.id"
-      class="mx-6 py-6"
-      :class="{ 'border-t border-surface': index !== 0 }"
+      class="mx-6 py-6 transition-opacity duration-200"
+      :class="{
+        'border-t border-surface': index !== 0,
+        'opacity-40 pointer-events-none': (isFetching || isRemoving) && removedId === payment.id,
+      }"
     >
       <PaymentItem :payment="payment" @toggle="toggleMenu" />
     </div>
@@ -89,10 +92,11 @@ const menu = ref()
 const filters = ref<Partial<QueryParams>>({})
 const receipt = reactive({ url: '', isLoading: false })
 
-const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = findAll(filters)
 const { mutate: findPayment } = findOne()
-const { mutate: removePayment } = remove()
+const { mutate: removePayment, isPending: isRemoving, variables: removedId } = remove()
 const { mutate: deleteReceipt } = removeReceipt()
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isFetching } =
+  findAll(filters)
 
 useIntersectionObserver(sentinel, ([entry]) => {
   if (entry?.isIntersecting && hasNextPage.value && !isFetchingNextPage.value) fetchNextPage()
@@ -228,10 +232,7 @@ const openDeleteReceiptDialog = (id: string) => {
 
 const handleDelete = (id: string) =>
   removePayment(id, {
-    onSuccess: () => {
-      showToast({ severity: 'success', summary: 'Pago eliminado correctamente' })
-      handleClear()
-    },
+    onSuccess: () => showToast({ severity: 'success', summary: 'Pago eliminado correctamente' }),
   })
 
 const handleUpload = () => {
