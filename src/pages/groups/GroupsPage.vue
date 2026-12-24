@@ -24,7 +24,8 @@
   <GroupDialog v-model:visible="showDialog.group" @submit="handleCreate" :loading="creating" />
   <MembershipDialog
     v-model:visible="showDialog.membership"
-    :initialValues="{ budget: membershipSelected.budget as number }"
+    :groupName="group?.name"
+    :initialValues="membershipSelected"
     @submit="handleUpdateMembership"
   />
 </template>
@@ -113,6 +114,9 @@ const openMembershipDialog = (memberships: Membership[]) => {
 
   membershipSelected.id = membership.id
   membershipSelected.budget = membership.budget ? Number(membership.budget) : membership.budget
+  membershipSelected.expenseMail = membership.expenseMail
+  membershipSelected.paymentMail = membership.paymentMail
+  membershipSelected.budgetMail = membership.budgetMail
 
   showDialog.membership = true
 }
@@ -120,12 +124,12 @@ const openMembershipDialog = (memberships: Membership[]) => {
 const handleSearch = (value?: string) => (filters.value = { search: value })
 
 const handleUpdateMembership = (values: MembershipPayload) => {
-  const membershipId = membershipSelected.id
+  const { id, ...rest } = values
 
-  if (!membershipId) return
+  if (!id) return
 
   updateMembership(
-    { id: membershipId, payload: values },
+    { id, payload: rest },
     {
       onSuccess: () =>
         showToast({ severity: 'success', summary: 'Membresía actualizada correctamente' }),
